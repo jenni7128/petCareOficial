@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Pet - Pet Care</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #f5f5f5; min-height: 100vh; display: flex; flex-direction: column; }
+        header { background-color: #fff; padding: 20px 60px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e0e0e0; }
+        .logo { font-size: 1.2rem; color: #1a1a1a; letter-spacing: -0.5px; font-weight: 600; }
+        .btn-voltar { text-decoration: none; color: #666; font-size: 0.9rem; }
+        .btn-voltar:hover { color: #000; }
+        .main-container { flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px; }
+        .form-card { background-color: #fff; width: 100%; max-width: 600px; padding: 50px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .card-header { text-align: center; margin-bottom: 30px; }
+        .card-header h2 { font-size: 2rem; font-weight: 400; color: #1a1a1a; margin-bottom: 10px; }
+        .card-header p { color: #666; font-size: 0.95rem; }
+        
+        /* ESTILOS DA FOTO */
+        .photo-upload-container {
+            display: flex; flex-direction: column; align-items: center; margin-bottom: 30px;
+        }
+        .photo-preview {
+            width: 120px; height: 120px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            border: 2px dashed #ccc;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+            background-size: cover; background-position: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .photo-preview:hover { border-color: #1a1a1a; }
+        .photo-preview span { font-size: 2rem; color: #ccc; }
+        .upload-label { margin-top: 10px; font-size: 0.85rem; color: #666; cursor: pointer; text-decoration: underline; }
+        
+        /* RESTANTE DO FORMULÁRIO */
+        .form-row { display: flex; gap: 20px; }
+        .form-col { flex: 1; }
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 0.85rem; color: #333; margin-bottom: 8px; font-weight: 500; }
+        .input-group input, .input-group select { width: 100%; padding: 15px; border: 1px solid #e0e0e0; background-color: #fafafa; border-radius: 8px; font-size: 1rem; outline: none; transition: 0.3s; color: #333; }
+        .input-group input:focus, .input-group select:focus { border-color: #1a1a1a; background-color: #fff; }
+        .btn-salvar { width: 100%; padding: 18px; background-color: #1a1a1a; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.3s; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-salvar:hover { background-color: #333; }
+        
+        @media (max-width: 768px) { .form-row { flex-direction: column; gap: 0; } .form-card { padding: 30px; } header { padding: 20px; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">pet care</div>
+        <a href="index.html" class="btn-voltar">✕ Cancelar</a>
+    </header>
+
+    <div class="main-container">
+        <div class="form-card">
+            <div class="card-header">
+                <h2>Novo Paciente</h2>
+                <p>Preencha os dados do prontuário digital.</p>
+            </div>
+
+            <form id="form-pet">
+                
+                <div class="photo-upload-container">
+                    <label for="petPhotoInput" class="photo-preview" id="photoPreview">
+                        <span>📷</span>
+                    </label>
+                    <label for="petPhotoInput" class="upload-label">Toque para adicionar foto</label>
+                    <input type="file" id="petPhotoInput" accept="image/*" style="display: none;">
+                </div>
+
+                <div class="input-group">
+                    <label>Nome do Pet</label>
+                    <input type="text" id="nomePet" placeholder="Ex: Thor" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-col input-group">
+                        <label>Espécie</label>
+                        <select id="especie" required>
+                            <option value="Cachorro">Cachorro</option>
+                            <option value="Gato">Gato</option>
+                            <option value="Outro">Outro</option>
+                        </select>
+                    </div>
+                    <div class="form-col input-group">
+                        <label>Sexo</label>
+                        <select id="sexo" required>
+                            <option value="Macho">Macho</option>
+                            <option value="Fêmea">Fêmea</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>Raça</label>
+                    <input type="text" id="raca" placeholder="Ex: Golden Retriever" required>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-col input-group">
+                        <label>Idade (anos)</label>
+                        <input type="number" id="idade" placeholder="0" required>
+                    </div>
+                    <div class="form-col input-group">
+                        <label>Peso (kg)</label>
+                        <input type="number" step="0.1" id="peso" placeholder="0.0" required>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-salvar">Salvar Prontuário</button>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, push, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBq535-G9pdXe4OHRLuj3wZUpFQl4sC3Mk",
+            authDomain: "petcateoficial.firebaseapp.com",
+            projectId: "petcateoficial",
+            storageBucket: "petcateoficial.firebasestorage.app",
+            messagingSenderId: "484492454224",
+            appId: "1:484492454224:web:edb8d854b0106b695ae455"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        let userId = null;
+        // Variável para guardar a foto convertida em texto
+        let base64Image = ""; 
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                userId = user.uid;
+            } else {
+                alert("Você precisa estar logado.");
+                window.location.href = "login.html";
+            }
+        });
+
+        // --- LÓGICA DA FOTO ---
+        const photoInput = document.getElementById('petPhotoInput');
+        const photoPreview = document.getElementById('photoPreview');
+
+        photoInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                
+                // Quando terminar de ler o arquivo...
+                reader.onload = function(e) {
+                    base64Image = e.target.result; // Salva o código da imagem
+                    
+                    // Mostra a imagem no círculo
+                    photoPreview.style.backgroundImage = `url(${base64Image})`;
+                    photoPreview.querySelector('span').style.display = 'none'; // Esconde o ícone da câmera
+                }
+                
+                // Começa a ler o arquivo e converte para texto Base64
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // --- SALVAR NO BANCO ---
+        const formPet = document.getElementById('form-pet');
+
+        formPet.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const btn = document.querySelector('.btn-salvar');
+            btn.innerText = "Salvando...";
+            btn.disabled = true;
+
+            const petData = {
+                donoId: userId,
+                // Aqui salvamos a foto junto com os dados!
+                foto: base64Image, 
+                nome: document.getElementById('nomePet').value,
+                especie: document.getElementById('especie').value,
+                sexo: document.getElementById('sexo').value,
+                raca: document.getElementById('raca').value,
+                idade: document.getElementById('idade').value,
+                peso: document.getElementById('peso').value,
+                dataCadastro: new Date().toISOString()
+            };
+
+            const newPetRef = push(ref(db, 'pets'));
+            
+            set(newPetRef, petData)
+                .then(() => {
+                    alert("Pet cadastrado com sucesso!");
+                    window.location.href = "lista-pets.html";
+                })
+                .catch((error) => {
+                    console.error("Erro:", error);
+                    alert("Erro ao salvar.");
+                    btn.innerText = "Salvar Prontuário";
+                    btn.disabled = false;
+                });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal do Veterinário</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Clean & Dark Mode para contraste */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background-color: #f0f2f5; }
+
+        header { background-color: #1a1a1a; padding: 20px 40px; display: flex; justify-content: space-between; align-items: center; color: white; }
+        .logo { font-size: 1.2rem; font-weight: 600; }
+        .btn-sair { color: #ccc; cursor: pointer; font-size: 0.9rem; }
+
+        .container { max-width: 1000px; margin: 40px auto; padding: 0 20px; }
+        h2 { margin-bottom: 20px; font-weight: 400; color: #333; }
+
+        /* Lista de Agendamentos */
+        .cards-list { display: flex; flex-direction: column; gap: 15px; }
+
+        .request-card {
+            background: white; padding: 20px; border-radius: 8px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-left: 5px solid #ffa500; /* Laranja = Pendente */
+        }
+
+        .info h3 { font-size: 1.1rem; color: #1a1a1a; }
+        .info p { font-size: 0.9rem; color: #666; margin-top: 5px; }
+        .info .date { font-weight: 600; color: #333; margin-top: 5px; display: block; }
+        .info .symptoms { font-style: italic; color: #888; font-size: 0.85rem; margin-top: 5px; }
+
+        .actions { text-align: right; }
+        .badge { padding: 5px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: 600; background-color: #fff3cd; color: #856404; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">Área do Veterinário 🩺</div>
+        <div class="btn-sair" id="btn-logout">Sair</div>
+    </header>
+
+    <div class="container">
+        <h2>Solicitações de Agendamento</h2>
+        
+        <div id="lista-pedidos" class="cards-list">
+            <p style="text-align:center; color:#888;">Carregando pedidos...</p>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBq535-G9pdXe4OHRLuj3wZUpFQl4sC3Mk",
+            authDomain: "petcateoficial.firebaseapp.com",
+            projectId: "petcateoficial",
+            storageBucket: "petcateoficial.firebasestorage.app",
+            messagingSenderId: "484492454224",
+            appId: "1:484492454224:web:edb8d854b0106b695ae455"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        // 1. SEGURANÇA: Verifica se é Veterinário
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                // Vai no banco checar o 'tipo' do usuário
+                const userRef = ref(db, 'users/' + user.uid);
+                get(userRef).then((snapshot) => {
+                    const dados = snapshot.val();
+                    if (dados && dados.tipo === 'veterinario') {
+                        // É vet, pode carregar
+                        carregarAgendamentos();
+                    } else {
+                        // Não é vet, expulsa
+                        alert("Acesso restrito apenas para veterinários.");
+                        window.location.href = "index.html";
+                    }
+                });
+            } else {
+                window.location.href = "login.html";
+            }
+        });
+
+        // 2. Carregar Lista
+        function carregarAgendamentos() {
+            const agendamentosRef = ref(db, 'agendamentos');
+            const lista = document.getElementById('lista-pedidos');
+
+            onValue(agendamentosRef, (snapshot) => {
+                lista.innerHTML = ""; // Limpa
+                const data = snapshot.val();
+
+                if (data) {
+                    Object.values(data).forEach(pedido => {
+                        // Formata a data para ficar bonita
+                        const dataFormatada = new Date(pedido.data).toLocaleString();
+
+                        const card = document.createElement('div');
+                        card.className = 'request-card';
+                        card.innerHTML = `
+                            <div class="info">
+                                <h3>${pedido.petNome} <span style="font-weight:400; font-size:0.9rem;">(Tutor: ${pedido.donoEmail})</span></h3>
+                                <p>Serviço: <strong>${pedido.servico}</strong></p>
+                                <span class="date">📅 ${dataFormatada}</span>
+                                <p class="symptoms">" ${pedido.sintomas} "</p>
+                            </div>
+                            <div class="actions">
+                                <span class="badge">${pedido.status}</span>
+                            </div>
+                        `;
+                        lista.appendChild(card);
+                    });
+                } else {
+                    lista.innerHTML = "<p style='text-align:center;'>Nenhum pedido pendente.</p>";
+                }
+            });
+        }
+
+        document.getElementById('btn-logout').addEventListener('click', () => {
+            signOut(auth).then(() => window.location.href = "index.html");
+        });
+    </script>
+</body>
+</html>

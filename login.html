@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Pet Care</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS IDÊNTICO AO ANTERIOR --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { height: 100vh; display: flex; background-color: #f5f5f5; }
+
+        .login-image {
+            flex: 1; position: relative;
+            background-image: url('fundo-hero.jpg');
+            background-size: cover; background-position: center;
+            display: flex; flex-direction: column; justify-content: space-between; padding: 40px;
+        }
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 1; }
+        .brand-text { position: relative; z-index: 2; color: white; }
+        .brand-text h1 { font-size: 1.5rem; font-weight: 400; }
+        .brand-text p { font-size: 0.9rem; opacity: 0.8; margin-top: 5px; }
+
+        .login-form-container { flex: 1; display: flex; align-items: center; justify-content: center; background-color: #fff; padding: 40px; }
+        .login-box { width: 100%; max-width: 400px; }
+        .login-header { margin-bottom: 40px; }
+        .login-header h2 { font-size: 2rem; color: #1a1a1a; margin-bottom: 10px; }
+        .login-header p { color: #666; font-size: 0.95rem; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; font-size: 0.85rem; color: #333; margin-bottom: 8px; font-weight: 500; }
+        .input-group input { width: 100%; padding: 15px; border: 1px solid #e0e0e0; background-color: #fafafa; border-radius: 8px; font-size: 1rem; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: #1a1a1a; background-color: #fff; }
+
+        .btn-login { width: 100%; padding: 15px; background-color: #1a1a1a; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-login:hover { background-color: #333; }
+        
+        .extra-links { margin-top: 20px; text-align: center; font-size: 0.9rem; }
+        .extra-links a { color: #666; text-decoration: none; margin: 0 10px; }
+        .extra-links a:hover { text-decoration: underline; color: #000; }
+
+        .error-message {
+            color: #d93025; background-color: #ffe6e6; padding: 10px;
+            border-radius: 5px; font-size: 0.9rem; margin-bottom: 15px;
+            text-align: center; display: none; border: 1px solid #ffcccc;
+        }
+
+        @media (max-width: 768px) { body { flex-direction: column; } .login-image { display: none; } .login-form-container { height: 100vh; } }
+    </style>
+</head>
+<body>
+
+    <div class="login-image">
+        <div class="overlay"></div>
+        <div class="brand-text"><h1>pet care</h1><p>Seu espaço de saúde animal.</p></div>
+        <div class="brand-text"><p style="font-size: 0.8rem;">© 2025 Pet Care System</p></div>
+    </div>
+
+    <div class="login-form-container">
+        <div class="login-box">
+            <div class="login-header"><h2>Bem-vindo de volta</h2><p>Insira suas credenciais para acessar.</p></div>
+
+            <div id="login-error" class="error-message"></div>
+
+            <form id="form-login">
+                <div class="input-group"><label for="email">E-mail</label><input type="email" id="email" placeholder="exemplo@email.com" required></div>
+                <div class="input-group"><label for="password">Senha</label><input type="password" id="password" placeholder="••••••••" required></div>
+                <button type="submit" class="btn-login">ENTRAR</button>
+            </form>
+
+            <div class="extra-links">
+                <a href="index.html">← Voltar ao site</a>
+                <a href="cadastro.html">Criar conta</a>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        // Importamos funções do Banco de Dados para ler o perfil
+        import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBq535-G9pdXe4OHRLuj3wZUpFQl4sC3Mk",
+            authDomain: "petcateoficial.firebaseapp.com",
+            projectId: "petcateoficial",
+            storageBucket: "petcateoficial.firebasestorage.app",
+            messagingSenderId: "484492454224",
+            appId: "1:484492454224:web:edb8d854b0106b695ae455"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app);
+
+        const formLogin = document.getElementById('form-login');
+        const errorDiv = document.getElementById('login-error');
+
+        formLogin.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const senha = document.getElementById('password').value;
+            const btn = document.querySelector('.btn-login');
+            
+            errorDiv.style.display = 'none';
+            btn.innerText = "Verificando...";
+            btn.disabled = true;
+
+            signInWithEmailAndPassword(auth, email, senha)
+                .then((userCredential) => {
+                    const userId = userCredential.user.uid;
+                    
+                    // --- AQUI COMEÇA A LÓGICA INTELIGENTE ---
+                    btn.innerText = "Redirecionando...";
+                    
+                    // 1. Vai no banco de dados ver quem é essa pessoa
+                    const userRef = ref(db, 'users/' + userId);
+                    
+                    get(userRef).then((snapshot) => {
+                        if (snapshot.exists()) {
+                            const dados = snapshot.val();
+                            
+                            // 2. Verifica o TIPO de usuário
+                            if (dados.tipo === 'veterinario') {
+                                console.log("É Veterinário! Indo para o Portal.");
+                                window.location.href = "portal-vet.html";
+                            } else {
+                                console.log("É Tutor! Indo para Home.");
+                                window.location.href = "index.html";
+                            }
+                        } else {
+                            // Se por acaso não tiver dados (usuário antigo), manda pra home
+                            window.location.href = "index.html";
+                        }
+                    }).catch((error) => {
+                        console.error("Erro ao ler banco:", error);
+                        // Se der erro de conexão, manda pra home por segurança
+                        window.location.href = "index.html";
+                    });
+                })
+                .catch((error) => {
+                    console.error(error.code);
+                    let mensagem = "E-mail ou senha incorretos.";
+                    
+                    if (error.code === 'auth/invalid-email') {
+                        mensagem = "O endereço de e-mail é inválido.";
+                    } else if (error.code === 'auth/too-many-requests') {
+                        mensagem = "Muitas tentativas. Tente novamente mais tarde.";
+                    }
+
+                    errorDiv.innerText = mensagem;
+                    errorDiv.style.display = 'block';
+                    btn.innerText = "ENTRAR";
+                    btn.disabled = false;
+                });
+        });
+    </script>
+</body>
+</html>

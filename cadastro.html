@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar Conta - Pet Care</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS GERAL --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { height: 100vh; display: flex; background-color: #f5f5f5; }
+
+        /* LADO ESQUERDO */
+        .login-image {
+            flex: 1; position: relative;
+            background-image: url('fundo-hero.jpg');
+            background-size: cover; background-position: center;
+            display: flex; flex-direction: column; justify-content: space-between; padding: 40px;
+        }
+        .overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); z-index: 1; }
+        .brand-text { position: relative; z-index: 2; color: white; }
+        .brand-text h1 { font-size: 1.5rem; font-weight: 400; }
+        .brand-text p { font-size: 0.9rem; opacity: 0.8; margin-top: 5px; }
+
+        /* LADO DIREITO */
+        .login-form-container { flex: 1; display: flex; align-items: center; justify-content: center; background-color: #fff; padding: 40px; }
+        .login-box { width: 100%; max-width: 400px; }
+        
+        .login-header { margin-bottom: 30px; }
+        .login-header h2 { font-size: 2rem; color: #1a1a1a; margin-bottom: 10px; }
+        .login-header p { color: #666; font-size: 0.95rem; }
+
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; font-size: 0.85rem; color: #333; margin-bottom: 8px; font-weight: 500; }
+        .input-group input { width: 100%; padding: 15px; border: 1px solid #e0e0e0; background-color: #fafafa; border-radius: 8px; font-size: 1rem; outline: none; transition: 0.3s; }
+        .input-group input:focus { border-color: #1a1a1a; background-color: #fff; }
+
+        .btn-login { width: 100%; padding: 15px; background-color: #1a1a1a; color: white; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: 0.3s; margin-top: 10px; }
+        .btn-login:hover { background-color: #333; }
+
+        .extra-links { margin-top: 20px; text-align: center; font-size: 0.9rem; }
+        .extra-links a { color: #666; text-decoration: none; margin: 0 10px; }
+        .extra-links a:hover { color: #000; text-decoration: underline; }
+
+        .error-message { color: #d93025; background-color: #ffe6e6; padding: 10px; border-radius: 5px; font-size: 0.9rem; margin-bottom: 15px; text-align: center; display: none; border: 1px solid #ffcccc; }
+
+        /* --- NOVIDADE: CHECKBOX VETERINÁRIO --- */
+        .vet-toggle-container {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            display: flex; align-items: center; gap: 10px;
+            border: 1px solid #eee;
+        }
+        .vet-toggle-container input { width: 20px; height: 20px; accent-color: #1a1a1a; cursor: pointer; }
+        .vet-toggle-container label { font-size: 0.95rem; color: #333; font-weight: 600; cursor: pointer; }
+
+        /* Campos que começam escondidos */
+        .vet-fields { display: none; margin-top: 10px; border-top: 1px solid #eee; padding-top: 15px; }
+        .vet-fields.active { display: block; animation: fadeIn 0.5s; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 768px) { body { flex-direction: column; } .login-image { display: none; } .login-form-container { height: auto; min-height: 100vh; padding: 60px 20px; } }
+    </style>
+</head>
+<body>
+
+    <div class="login-image">
+        <div class="overlay"></div>
+        <div class="brand-text"><h1>pet care</h1><p>Profissionais e Tutores unidos.</p></div>
+        <div class="brand-text"><p style="font-size: 0.8rem;">© 2025 Pet Care System</p></div>
+    </div>
+
+    <div class="login-form-container">
+        <div class="login-box">
+            <div class="login-header">
+                <h2>Crie sua conta</h2>
+                <p>Preencha os dados abaixo para se cadastrar.</p>
+            </div>
+
+            <div id="signup-error" class="error-message"></div>
+
+            <form id="form-cadastro">
+                <div class="input-group">
+                    <label>E-mail</label>
+                    <input type="email" id="email" placeholder="exemplo@email.com" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Senha</label>
+                    <input type="password" id="password" placeholder="Mínimo 6 caracteres" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Confirmar Senha</label>
+                    <input type="password" id="confirm-password" placeholder="Repita a senha" required>
+                </div>
+
+                <div class="vet-toggle-container">
+                    <input type="checkbox" id="check-sou-vet">
+                    <label for="check-sou-vet">Sou Veterinário</label>
+                </div>
+
+                <div id="campos-veterinario" class="vet-fields">
+                    <div class="input-group">
+                        <label>CRMV (Registro Profissional)</label>
+                        <input type="text" id="crmv" placeholder="Ex: 12345-SP">
+                    </div>
+                    <div class="input-group">
+                        <label>Nome da Clínica (Opcional)</label>
+                        <input type="text" id="clinica" placeholder="Ex: Pet Care Center">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-login">CADASTRAR</button>
+            </form>
+
+            <div class="extra-links">
+                <span>Já tem uma conta?</span> <a href="login.html" style="font-weight: 600;">Faça Login</a>
+            </div>
+            <div class="extra-links">
+                <a href="index.html">← Voltar ao site</a>
+            </div>
+
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        // NOVIDADE: Precisamos salvar os dados extras no Banco de Dados
+        import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBq535-G9pdXe4OHRLuj3wZUpFQl4sC3Mk",
+            authDomain: "petcateoficial.firebaseapp.com",
+            projectId: "petcateoficial",
+            storageBucket: "petcateoficial.firebasestorage.app",
+            messagingSenderId: "484492454224",
+            appId: "1:484492454224:web:edb8d854b0106b695ae455"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getDatabase(app); // Inicializa banco
+
+        const formCadastro = document.getElementById('form-cadastro');
+        const errorDiv = document.getElementById('signup-error');
+        
+        // Elementos do Veterinário
+        const checkVet = document.getElementById('check-sou-vet');
+        const divCamposVet = document.getElementById('campos-veterinario');
+        const inputCrmv = document.getElementById('crmv');
+
+        // 1. Lógica para Mostrar/Esconder campos de Vet
+        checkVet.addEventListener('change', function() {
+            if (this.checked) {
+                divCamposVet.classList.add('active'); // Mostra campos
+                inputCrmv.required = true; // Torna o CRMV obrigatório
+            } else {
+                divCamposVet.classList.remove('active'); // Esconde campos
+                inputCrmv.required = false; // Tira obrigatoriedade
+                inputCrmv.value = ""; // Limpa campo
+            }
+        });
+
+        // 2. Enviar Formulário
+        formCadastro.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const senha = document.getElementById('password').value;
+            const confirmarSenha = document.getElementById('confirm-password').value;
+            const isVeterinario = checkVet.checked;
+            const crmv = document.getElementById('crmv').value;
+            const clinica = document.getElementById('clinica').value;
+
+            const btn = document.querySelector('.btn-login');
+
+            if (senha !== confirmarSenha) {
+                errorDiv.innerText = "As senhas não coincidem.";
+                errorDiv.style.display = 'block';
+                return;
+            }
+
+            errorDiv.style.display = 'none';
+            btn.innerText = "Criando conta...";
+            btn.disabled = true;
+
+            // Cria o usuário na Autenticação
+            createUserWithEmailAndPassword(auth, email, senha)
+                .then((userCredential) => {
+                    const user = userCredential.user;
+                    
+                    // AGORA: Salvamos no banco quem é esse usuário (Tutor ou Vet)
+                    const dadosUsuario = {
+                        email: email,
+                        tipo: isVeterinario ? 'veterinario' : 'tutor'
+                    };
+
+                    // Se for vet, adiciona os dados extras
+                    if (isVeterinario) {
+                        dadosUsuario.crmv = crmv;
+                        dadosUsuario.clinica = clinica;
+                    }
+
+                    // Salva na pasta 'users/ID_DO_USUARIO'
+                    set(ref(db, 'users/' + user.uid), dadosUsuario)
+                        .then(() => {
+                            alert("Conta criada com sucesso! Redirecionando...");
+                            window.location.href = "index.html"; 
+                        })
+                        .catch((erroBanco) => {
+                            console.error("Erro no banco:", erroBanco);
+                            // Mesmo se der erro no banco, o login foi criado, então redireciona
+                            window.location.href = "index.html"; 
+                        });
+                })
+                .catch((error) => {
+                    console.error(error.code);
+                    let mensagem = "Erro ao criar conta.";
+                    if (error.code === 'auth/email-already-in-use') mensagem = "E-mail já cadastrado.";
+                    else if (error.code === 'auth/weak-password') mensagem = "Senha muito fraca.";
+                    
+                    errorDiv.innerText = mensagem;
+                    errorDiv.style.display = 'block';
+                    btn.innerText = "CADASTRAR";
+                    btn.disabled = false;
+                });
+        });
+    </script>
+</body>
+</html>
